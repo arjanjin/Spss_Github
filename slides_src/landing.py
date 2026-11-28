@@ -11,12 +11,13 @@ for d in decks:
     cards+=f'''<article class="card"><div class="no">{n:02d}</div><div class="ct">
 <h3><a href="{F}/index.html">{md(d.th)}</a></h3><p class="en">{md(d.en)}</p>
 <p class="meta">หนังสือหน้า {d.pages} · สัปดาห์ {d.week} · {md(d.dataset)} · {len(d.slides)} สไลด์</p>
-<p class="lk"><a class="pri" href="{F}/index.html">▶ สไลด์</a><a href="{F}/ch{n}-worksheet.pdf">ใบงาน PDF</a>{extra}<a href="{F}/week{n}.sps">Syntax</a><a href="{F}/week{n}_output.pdf">Output</a></p></div></article>'''
+<p class="lk"><a class="pri" href="{F}/index.html">▶ สไลด์</a><a href="{F}/ch{n}-worksheet.pdf">ใบงาน PDF</a>{extra}</p></div></article>'''
 weeks=[('1','แนะนำรายวิชา, ตัวแปร','1'),('2–3','สถิติเชิงพรรณนา, ความปกติ','2'),('4','การแจกแจง t, χ², F','1 §1.5–1.7'),('5, 7','ประมาณค่า/ทดสอบ 1 กลุ่ม, จับคู่','4'),
 ('6, 8','ประมาณค่า/ทดสอบ 2 กลุ่มอิสระ','3'),('9','ANOVA','5'),('10','สหสัมพันธ์, การถดถอย','7'),('11','χ², OR/RR, logistic','8, 9'),
 ('12','ข้อมูลตามยาว','6'),('13','ความเที่ยง/ความสอดคล้อง','10'),('14','การวินิจฉัย','11'),('15','การรอดชีพ','12')]
 wrows=''.join(f'<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>' for a,b,c in weeks)
 page=f'''<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.svg"><meta name="description" content="สไลด์ปฏิบัติการ SPSS 12 บท (Barton & Peat) สำหรับรายวิชา 1020106 Basic Statistics for Medical Research"><meta property="og:title" content="สไลด์ปฏิบัติการ SPSS 12 บท — 1020106"><meta property="og:type" content="website">
 <title>SPSS Lab — 1020106 Basic Statistics for Medical Research</title>
 <style>
 {open('site/assets/deck.css').read().split('*{{box-sizing'.replace('{{','{'))[0].replace('url(fonts/','url(assets/fonts/')}

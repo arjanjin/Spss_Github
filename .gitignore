@@ -6,3 +6,6 @@ book/
 แผนการสอน*.pdf
 MedicalStatistics*.pdf
 __pycache__/
+# ไม่เผยแพร่: syntax และ output ที่ให้ผลของใบงานทั้งชุด
+*.sps
+*_output.pdf

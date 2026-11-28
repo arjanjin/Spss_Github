@@ -107,6 +107,7 @@ class Deck:
         return f'''<!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../assets/favicon.svg"><meta name="description" content="สไลด์ปฏิบัติการ SPSS สำหรับรายวิชา 1020106 Basic Statistics for Medical Research">
 <title>SPSS บทที่ {self.num}: {html.escape(self.en)} — 1020106</title>
 <link rel="stylesheet" href="../assets/deck.css">
 </head><body>
@@ -120,8 +121,8 @@ class Deck:
 
 def files_slide(d, folder, extra=()):
     n = d.num
-    items = [(f'ใบงาน ch{n}-worksheet.pdf', f'ch{n}-worksheet.pdf')] + list(extra)
+    items = [(f'ใบงาน ch{n}-worksheet.pdf', f'ch{n}-worksheet.pdf')] + [x for x in extra if not (x[1].endswith('.sps') or x[1].endswith('_output.pdf'))]
     d.s('ไฟล์ประกอบบทนี้', cols(links(items),
-        note('ก่อนเข้าคาบปฏิบัติ', 'ดาวน์โหลดไฟล์ .sav และ .sps ไว้ในโฟลเดอร์เดียวกัน',
-             'เปิด .sps แล้วใช้ [[Run → All]] เพื่อตรวจคำตอบของตัวเองหลังทำใบงานเสร็จ',
-             'ส่ง: ใบงาน + ไฟล์ .sav ที่แก้แล้ว + syntax + output (PDF)')))
+        note('ก่อนเข้าคาบปฏิบัติ', 'ดาวน์โหลดใบงานและไฟล์ .sav ไว้ในโฟลเดอร์เดียวกัน',
+             'ทุกขั้นตอนให้กด [[Paste]] แล้วเก็บ syntax ของตัวเองเป็นไฟล์ `week{n}.sps`'.replace('{n}', str(n)),
+             'ส่ง: ใบงาน + ไฟล์ .sav ที่แก้แล้ว + syntax ของตัวเอง + output (PDF)')))
