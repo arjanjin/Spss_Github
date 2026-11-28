@@ -9,3 +9,6 @@ __pycache__/
 # ไม่เผยแพร่: syntax และ output ที่ให้ผลของใบงานทั้งชุด
 *.sps
 *_output.pdf
+# รหัสเฉลย (เก็บในเครื่องเท่านั้น)
+passwords*.json
+passwords_*.txt

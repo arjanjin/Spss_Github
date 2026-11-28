@@ -122,6 +122,7 @@ class Deck:
 def files_slide(d, folder, extra=()):
     n = d.num
     items = [(f'ใบงาน ch{n}-worksheet.pdf', f'ch{n}-worksheet.pdf')] + [x for x in extra if not (x[1].endswith('.sps') or x[1].endswith('_output.pdf'))]
+    items.append(('🔒 เฉลย + syntax + output (ต้องใช้รหัส)', f'../keys/?ch={n}'))
     d.s('ไฟล์ประกอบบทนี้', cols(links(items),
         note('ก่อนเข้าคาบปฏิบัติ', 'ดาวน์โหลดใบงานและไฟล์ .sav ไว้ในโฟลเดอร์เดียวกัน',
              'ทุกขั้นตอนให้กด [[Paste]] แล้วเก็บ syntax ของตัวเองเป็นไฟล์ `week{n}.sps`'.replace('{n}', str(n)),

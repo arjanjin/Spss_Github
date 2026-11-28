@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../assets/favicon.svg"><meta name="robots" content="noindex">
+<title>เฉลยและไฟล์ดาวน์โหลด — SPSS Lab 1020106</title>
+<style>
+@font-face{font-family:Sarabun;font-weight:400;src:url(../assets/fonts/sarabun-thai-400-normal.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Sarabun;font-weight:400;src:url(../assets/fonts/sarabun-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:Sarabun;font-weight:700;src:url(../assets/fonts/sarabun-thai-700-normal.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Sarabun;font-weight:700;src:url(../assets/fonts/sarabun-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+*{box-sizing:border-box}
+body{margin:0;font-family:Sarabun,"Noto Sans Thai",Tahoma,sans-serif;color:#1b2430;background:#f5f6f8;line-height:1.55}
+header{background:linear-gradient(135deg,#0f3570,#14468c 55%,#1f5fb8);color:#fff;padding:36px 20px 30px}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header h1{margin:4px 0;font-size:32px} header a{color:#cfe2ff}
+.card{background:#fff;border:1px solid #d9dee6;border-radius:12px;padding:20px 22px;margin:22px 0}
+label{font-weight:700;display:block;margin:10px 0 4px}
+select,input{width:100%;font:inherit;padding:10px 12px;border:1px solid #b9c6da;border-radius:8px}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:10px 18px;background:#14468c;color:#fff;cursor:pointer;margin-top:14px}
+button.sec{background:#eef3fb;color:#14468c;margin:0 0 0 6px;padding:6px 12px;font-size:15px}
+button:disabled{opacity:.5;cursor:wait}
+#msg{margin-top:12px;min-height:1.5em} .err{color:#be141e} .ok{color:#1d7a46}
+table{width:100%;border-collapse:collapse;margin-top:8px} td{padding:10px 6px;border-bottom:1px solid #e3e7ee;vertical-align:middle}
+td.r{text-align:right;white-space:nowrap} .mute{color:#5b6675;font-size:14px}
+</style></head><body>
+<header><div class="wrap"><a href="../index.html">← กลับหน้าสารบัญ</a><h1>🔒 เฉลยและไฟล์ดาวน์โหลด</h1>
+<div>เลือกบท ใส่รหัสที่อาจารย์ให้ แล้วกดเปิด</div></div></header>
+<main class="wrap">
+<div class="card">
+<form id="f" autocomplete="off">
+<label for="ch">บท</label><select id="ch"></select>
+<label for="pw">รหัส</label><input id="pw" type="password" placeholder="xxxx-xxxx-xxxx" autocomplete="off" spellcheck="false">
+<button id="go" type="submit">เปิด</button>
+<div id="msg"></div>
+</form>
+</div>
+<div class="card" id="out" hidden><h3 id="oh" style="margin:0"></h3><table id="tb"></table>
+<p class="mute">ไฟล์ถอดรหัสในเบราว์เซอร์ของคุณเท่านั้น ไม่ได้ส่งรหัสไปที่ใด</p></div>
+</main>
+<script>
+const $=id=>document.getElementById(id); let META=null;
+const enc=new TextEncoder(), dec=new TextDecoder();
+async function deriveKey(pw,salt){
+  const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:META.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+}
+async function getBin(u){const r=await fetch(u,{cache:'no-store'}); if(!r.ok) throw new Error('fetch'); return new Uint8Array(await r.arrayBuffer());}
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
+(async()=>{
+  META=await (await fetch('chapters.json',{cache:'no-store'})).json();
+  for(const c of META.chapters){const o=document.createElement('option');o.value=c.folder;o.textContent='บทที่ '+c.n+' — '+c.title;$('ch').appendChild(o);}
+  const q=new URLSearchParams(location.search).get('ch'); if(q){const v='Ch'+String(q).padStart(2,'0'); if([...$('ch').options].some(o=>o.value===v)) $('ch').value=v;}
+})();
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault(); const F=$('ch').value, pw=$('pw').value.trim().toLowerCase();
+  if(!pw){$('msg').innerHTML='<span class="err">กรุณาใส่รหัส</span>';return;}
+  $('go').disabled=true; $('msg').textContent='กำลังตรวจรหัส…'; $('out').hidden=true;
+  try{
+    const m=await getBin(F+'/manifest.bin');
+    const key=await deriveKey(pw,m.slice(0,16));
+    let man;
+    try{ man=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:m.slice(16,28)},key,m.slice(28)))); }
+    catch(_){ throw new Error('pw'); }
+    $('msg').innerHTML='<span class="ok">✓ รหัสถูกต้อง</span>';
+    $('oh').textContent=$('ch').selectedOptions[0].textContent; const tb=$('tb'); tb.innerHTML='';
+    for(const it of man){
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td><b>${it.label}</b><br><span class="mute">${it.name} · ${kb(it.size)}</span></td><td class="r"></td>`;
+      const cell=tr.lastChild;
+      const get=async()=>{const b=await getBin(F+'/'+it.blob); const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)); return new Blob([p],{type:it.mime});};
+      const mk=(t,fn)=>{const bt=document.createElement('button');bt.className='sec';bt.type='button';bt.textContent=t;
+        bt.onclick=async()=>{bt.disabled=true;try{await fn();}catch(_){alert('เปิดไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง');}bt.disabled=false;};cell.appendChild(bt);};
+      if(it.mime==='application/pdf') mk('ดู',async()=>{const w=window.open('','_blank'); const u=URL.createObjectURL(await get()); if(w) w.location=u; else location.href=u;});
+      mk('ดาวน์โหลด',async()=>{const u=URL.createObjectURL(await get()); const a=document.createElement('a'); a.href=u; a.download=it.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000);});
+      tb.appendChild(tr);
+    }
+    $('out').hidden=false;
+  }catch(err){
+    $('msg').innerHTML='<span class="err">'+(err.message==='pw'?'รหัสไม่ถูกต้องสำหรับบทนี้':'โหลดไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง')+'</span>';
+  }finally{$('go').disabled=false;}
+});
+</script>
+</body></html>

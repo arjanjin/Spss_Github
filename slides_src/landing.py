@@ -11,7 +11,7 @@ for d in decks:
     cards+=f'''<article class="card"><div class="no">{n:02d}</div><div class="ct">
 <h3><a href="{F}/index.html">{md(d.th)}</a></h3><p class="en">{md(d.en)}</p>
 <p class="meta">หนังสือหน้า {d.pages} · สัปดาห์ {d.week} · {md(d.dataset)} · {len(d.slides)} สไลด์</p>
-<p class="lk"><a class="pri" href="{F}/index.html">▶ สไลด์</a><a href="{F}/ch{n}-worksheet.pdf">ใบงาน PDF</a>{extra}</p></div></article>'''
+<p class="lk"><a class="pri" href="{F}/index.html">▶ สไลด์</a><a href="{F}/ch{n}-worksheet.pdf">ใบงาน PDF</a>{extra}<a href="keys/?ch={n}">🔒 เฉลย</a></p></div></article>'''
 weeks=[('1','แนะนำรายวิชา, ตัวแปร','1'),('2–3','สถิติเชิงพรรณนา, ความปกติ','2'),('4','การแจกแจง t, χ², F','1 §1.5–1.7'),('5, 7','ประมาณค่า/ทดสอบ 1 กลุ่ม, จับคู่','4'),
 ('6, 8','ประมาณค่า/ทดสอบ 2 กลุ่มอิสระ','3'),('9','ANOVA','5'),('10','สหสัมพันธ์, การถดถอย','7'),('11','χ², OR/RR, logistic','8, 9'),
 ('12','ข้อมูลตามยาว','6'),('13','ความเที่ยง/ความสอดคล้อง','10'),('14','การวินิจฉัย','11'),('15','การรอดชีพ','12')]
@@ -47,6 +47,7 @@ footer{{color:#5b6675;font-size:14px;padding:20px 0 40px}}
 <main class="wrap">
 <div class="tips">ใช้สไลด์: <kbd>→</kbd>/<kbd>←</kbd> หรือ <kbd>Space</kbd> เลื่อน · <kbd>O</kbd> ภาพรวม · <kbd>F</kbd> เต็มจอ · <kbd>P</kbd> พิมพ์/บันทึก PDF · บนมือถือปัดซ้าย–ขวา
 · ทุกตัวเลขในสไลด์รันยืนยันกับไฟล์ข้อมูลใน IBM SPSS Statistics และมีสไลด์ "จุดที่ต้องแก้" ของหนังสือในทุกบท</div>
+<p style="margin:14px 0 0"><a href="keys/" style="display:inline-block;background:#14468c;color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:700">🔒 เฉลยและไฟล์ดาวน์โหลด (ต้องใช้รหัส)</a></p>
 <h2>บทเรียน</h2><div class="grid">{cards}</div>
 <h2>แผนการสอน 15 สัปดาห์</h2>
 <table><thead><tr><th>สัปดาห์</th><th>หัวข้อตาม มคอ.3</th><th>บทในหนังสือ</th></tr></thead><tbody>{wrows}</tbody></table>
