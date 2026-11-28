@@ -1,0 +1,8 @@
+# ไม่เผยแพร่: เฉลย, source LaTeX (มีคำตอบใน \ifsolution), แผนการสอน และ PDF หนังสือ (ลิขสิทธิ์)
+*-key.pdf
+SPSS_AnswerKeys_*.pdf
+*.tex
+book/
+แผนการสอน*.pdf
+MedicalStatistics*.pdf
+__pycache__/
