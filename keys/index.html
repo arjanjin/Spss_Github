@@ -21,6 +21,9 @@ button:disabled{opacity:.5;cursor:wait}
 #msg{margin-top:12px;min-height:1.5em} .err{color:#be141e} .ok{color:#1d7a46}
 table{width:100%;border-collapse:collapse;margin-top:8px} td{padding:10px 6px;border-bottom:1px solid #e3e7ee;vertical-align:middle}
 td.r{text-align:right;white-space:nowrap} .mute{color:#5b6675;font-size:14px}
+tr.view td{padding:0 0 12px;border-bottom:1px solid #e3e7ee}
+pre.sps{margin:0;background:#1e2633;color:#e8edf5;border-radius:8px;padding:12px 14px;font:14px/1.5 Consolas,"DejaVu Sans Mono",monospace;white-space:pre-wrap;max-height:60vh;overflow:auto}
+pre.sps .cm{color:#93a1b3} pre.sps .st{color:#f6c177} pre.sps .kw{color:#8cc4ff;font-weight:700}
 </style></head><body>
 <header><div class="wrap"><a href="../index.html">← กลับหน้าสารบัญ</a><h1>🔒 เฉลยและไฟล์ดาวน์โหลด</h1>
 <div>เลือกบท ใส่รหัสที่อาจารย์ให้ แล้วกดเปิด</div></div></header>
@@ -44,6 +47,9 @@ async function deriveKey(pw,salt){
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:META.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
 }
 async function getBin(u){const r=await fetch(u,{cache:'no-store'}); if(!r.ok) throw new Error('fetch'); return new Uint8Array(await r.arrayBuffer());}
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(t){t=t.replace(/\r\n?/g,'\n');return t.split('\n').map(l=>{ if(/^\s*\*/.test(l)) return '<span class="cm">'+esc(l)+'</span>';
+  return esc(l).split(/('[^']*'|"[^"]*")/).map((x,i)=>i%2?'<span class="st">'+x+'</span>':x.replace(/(^|[\s\/(])([A-Z][A-Z\-_]{2,})(?=[\s.=(\/]|$)/g,'$1<span class="kw">$2</span>')).join('');}).join('\n');}
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
 (async()=>{
   META=await (await fetch('chapters.json',{cache:'no-store'})).json();
@@ -70,6 +76,14 @@ $('f').addEventListener('submit',async e=>{
       const mk=(t,fn)=>{const bt=document.createElement('button');bt.className='sec';bt.type='button';bt.textContent=t;
         bt.onclick=async()=>{bt.disabled=true;try{await fn();}catch(_){alert('เปิดไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง');}bt.disabled=false;};cell.appendChild(bt);};
       if(it.mime==='application/pdf') mk('ดู',async()=>{const w=window.open('','_blank'); const u=URL.createObjectURL(await get()); if(w) w.location=u; else location.href=u;});
+      else { let vr=null; mk('ดู',async()=>{
+        if(vr){vr.remove();vr=null;return;}
+        const txt=await (await get()).text();
+        vr=document.createElement('tr'); vr.className='view'; const td=document.createElement('td'); td.colSpan=2;
+        const pre=document.createElement('pre'); pre.className='sps'; pre.innerHTML=hl(txt);
+        const cp=document.createElement('button'); cp.className='sec'; cp.type='button'; cp.textContent='คัดลอก syntax'; cp.style.margin='8px 0 0';
+        cp.onclick=async()=>{try{await navigator.clipboard.writeText(txt);cp.textContent='✓ คัดลอกแล้ว';}catch(_){cp.textContent='คัดลอกไม่ได้';}};
+        td.append(pre,cp); vr.appendChild(td); tr.after(vr); }); }
       mk('ดาวน์โหลด',async()=>{const u=URL.createObjectURL(await get()); const a=document.createElement('a'); a.href=u; a.download=it.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000);});
       tb.appendChild(tr);
     }
